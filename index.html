@@ -2724,7 +2724,7 @@ function casaUI(){fondaleHome();tastoAudio();
   bottone(20,H-56,77,30,'DA CAPO','viola',()=>livello(0),{ico:'ripeti',piccolo:true});bottone(103,H-56,77,30,'LIVELLI','viola',()=>vai('livelli'),{ico:'griglia',piccolo:true})}
  else{carta(34,H-117,132,17);T('DA UNA CELLULA A TE',100,H-112,'#fff');
   bottone(20,H-92,160,38,'GIOCA','rosa',()=>livello(0),{ico:'gioca',lucido:true});bottone(40,H-44,120,28,'LIVELLI','viola',()=>vai('livelli'),{ico:'griglia',piccolo:true})}
- T(ERE.length+' ERE DA CONQUISTARE',100,H-12,'#c8b0f0')}
+ if(latiVisibili())T(ERE.length+' ERE DA CONQUISTARE',100,H-12,'#c8b0f0');else firmaCasa()}
 
 // ---------- scelta del livello ----------
 pagina_livelli=function(){fondoStellato();
@@ -2858,7 +2858,7 @@ let largo=false,scalaK=1,firmaLati='';
 const lati=['sx','dx'].map(n=>{const c=document.createElement('canvas');c.id='lato_'+n;c.setAttribute('aria-hidden','true');c.style.display='none';return c});
 document.body.insertBefore(lati[0],cv);document.body.insertBefore(lati[1],cv.nextSibling);
 const fitTelefono=fit;
-fit=function(){const f_=document.getElementById('firma');if(f_)f_.style.display='none';largo=innerWidth>=innerHeight*1.05&&innerHeight>=500&&innerWidth>=620;firmaLati='';
+fit=function(){largo=innerWidth>=innerHeight*1.05&&innerHeight>=500&&innerWidth>=620;firmaLati='';
  document.body.classList.toggle('largo',largo);
  if(!largo){lati.forEach(c=>c.style.display='none');fitTelefono();return}
  const dpr=devicePixelRatio||1,posto=(innerHeight-24)*dpr;
@@ -2884,14 +2884,23 @@ function latoSinistro(){
  T('O USA IL MOUSE',100,y+alt-11,'#c8b0f0');
  const yb=y+alt+8;if(yb+34<=H){carta(31,yb,138,34);T(Math.min(fatti,ERE.length)+' CONQUISTE SU '+ERE.length,100,yb+7,'#fff');barraUI(42,yb+19,116,8,fatti/ERE.length,'#ffb82e')}
  schedaFirma()}
-// firma in basso a sinistra: la scheda e' disegnata, sopra c'e' un vero link
+// firma: sul desktop in basso a sinistra, altrimenti in fondo alla home; si disegna e sopra c'e' un vero link
 const firma_=document.createElement('a');firma_.id='firma';firma_.href='https://www.linkedin.com/in/riccardo-bonu';firma_.target='_blank';firma_.rel='noopener noreferrer';
 firma_.setAttribute('aria-label','Profilo LinkedIn di Riccardo Bonu');firma_.style.cssText='position:fixed;display:none;cursor:pointer;border-radius:10px';
 document.body.appendChild(firma_);firma_.addEventListener('click',()=>firma_.blur());
+// il gioco blocca i tocchi su tutta la pagina: quelli sul link non devono arrivarci, o non si apre
+for(const n of ['pointerdown','pointerup','touchstart','touchmove','touchend'])firma_.addEventListener(n,e=>e.stopPropagation());
+function latiVisibili(){return largo&&lati[0].style.display!=='none'}
+function firmaCasa(){const s='CREATO DA RICCARDO BONU',w=tw(s,1);T(s,100,H-12,'#8ad0ff');R(Math.round(100-w/2),H-3,w,1,'#8ad0ff')}
+let firmaDove='';
 const FIRMA_H=42;
 function schedaFirma(){const y=H-FIRMA_H-4;carta(31,y,138,FIRMA_H,'#163a6a','#58b8ff');T('CREATO DA',100,y+6,'#a8d8ff');T('RICCARDO BONU',100,y+17,'#fff');T('SU LINKEDIN',100,y+29,'#ffe45a')}
-function mettiFirma(){const r=lati[0].getBoundingClientRect(),k=r.width/LATO,st_=firma_.style;
- st_.display='block';st_.left=r.left+6*k+'px';st_.top=r.top+(H-FIRMA_H-4)*k+'px';st_.width=138*k+'px';st_.height=FIRMA_H*k+'px'}
+function mettiFirma(){const lato_=latiVisibili();let d=null;
+ if(lato_){const r=lati[0].getBoundingClientRect(),k=r.width/LATO;d=[r.left+6*k,r.top+(H-FIRMA_H-4)*k,138*k,FIRMA_H*k]}
+ else if(st==='home'){const r=cv.getBoundingClientRect(),k=r.width/W;d=[r.left+30*k,r.top+(H-15)*k,140*k,15*k]}
+ const f=d?d.map(Math.round).join(','):'';if(f===firmaDove)return;firmaDove=f;
+ const st_=firma_.style;if(!d){st_.display='none';return}
+ st_.display='block';['left','top','width','height'].forEach((n,j)=>st_[n]=d[j]+'px')}
 function eraMostrata(){return st==='livelli'?(anteprima!==null?anteprima:null):st==='home'||st==='win'?null:st==='potere'?preso:era}
 //---------------------------------------------------------------------
 //
@@ -5215,14 +5224,14 @@ function latoDestro(){
  codiceQR(yq)}
 function aggiornaLati(){if(!largo||lati[0].style.display==='none'||!I)return;
  const f=[st,era,preso,anteprima,fatti,H,scalaK,JSON.stringify(pezzi)].join('|');if(f===firmaLati)return;firmaLati=f;
- sulLato(0,latoSinistro);sulLato(1,latoDestro);mettiFirma()}
+ sulLato(0,latoSinistro);sulLato(1,latoDestro)}
 
 // ---------- mouse e tastiera ----------
 let principale=null;
 const bottoneBase=bottone;
 bottone=function(x,y,w,h,label,tinta,fn,o){bottoneBase(x,y,w,h,label,tinta,fn,o);if(fn&&o&&o.lucido)principale={x,y,fn}};
 const disegnaTutto=draw;
-draw=function(){principale=null;disegnaTutto();aggiornaLati()};
+draw=function(){principale=null;disegnaTutto();aggiornaLati();mettiFirma()};
 // i clic sui pannelli o sullo sfondo non devono muovere il personaggio
 ['pointerdown'].forEach(n=>addEventListener(n,e=>{if(largo&&e.target!==cv){audioOn();e.stopImmediatePropagation()}},true));
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const p=pos(e),su=(st!=='play'||paused)?BOTTONI.some(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h):p.y>H-58&&(p.x>148||(divino&&p.x<50));cv.style.cursor=su?'pointer':st==='play'&&!paused?'ew-resize':'default'});
