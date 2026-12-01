@@ -2858,7 +2858,7 @@ let largo=false,scalaK=1,firmaLati='';
 const lati=['sx','dx'].map(n=>{const c=document.createElement('canvas');c.id='lato_'+n;c.setAttribute('aria-hidden','true');c.style.display='none';return c});
 document.body.insertBefore(lati[0],cv);document.body.insertBefore(lati[1],cv.nextSibling);
 const fitTelefono=fit;
-fit=function(){largo=innerWidth>=innerHeight*1.05&&innerHeight>=500&&innerWidth>=620;firmaLati='';
+fit=function(){const f_=document.getElementById('firma');if(f_)f_.style.display='none';largo=innerWidth>=innerHeight*1.05&&innerHeight>=500&&innerWidth>=620;firmaLati='';
  document.body.classList.toggle('largo',largo);
  if(!largo){lati.forEach(c=>c.style.display='none');fitTelefono();return}
  const dpr=devicePixelRatio||1,posto=(innerHeight-24)*dpr;
@@ -2882,7 +2882,16 @@ function latoSinistro(){
  const y=50,alt=22+righe.length*18+14;carta(31,y,138,alt,'#2c1458','#ff8ad0');T('COMANDI',100,y+7,'#ffe45a');
  righe.forEach(([ks,nome_],j)=>{let x=39;const yy=y+20+j*18;for(const s of ks){const w=s.length>1?tw(s,1)+10:16;tasto_(x,yy,w,s);x+=w+3}T(nome_,161,yy+4,'#fff',1,'r')});
  T('O USA IL MOUSE',100,y+alt-11,'#c8b0f0');
- const yb=y+alt+8;if(yb+34<=H){carta(31,yb,138,34);T(Math.min(fatti,ERE.length)+' CONQUISTE SU '+ERE.length,100,yb+7,'#fff');barraUI(42,yb+19,116,8,fatti/ERE.length,'#ffb82e')}}
+ const yb=y+alt+8;if(yb+34<=H){carta(31,yb,138,34);T(Math.min(fatti,ERE.length)+' CONQUISTE SU '+ERE.length,100,yb+7,'#fff');barraUI(42,yb+19,116,8,fatti/ERE.length,'#ffb82e')}
+ schedaFirma()}
+// firma in basso a sinistra: la scheda e' disegnata, sopra c'e' un vero link
+const firma_=document.createElement('a');firma_.id='firma';firma_.href='https://www.linkedin.com/in/riccardo-bonu';firma_.target='_blank';firma_.rel='noopener noreferrer';
+firma_.setAttribute('aria-label','Profilo LinkedIn di Riccardo Bonu');firma_.style.cssText='position:fixed;display:none;cursor:pointer;border-radius:10px';
+document.body.appendChild(firma_);firma_.addEventListener('click',()=>firma_.blur());
+const FIRMA_H=42;
+function schedaFirma(){const y=H-FIRMA_H-4;carta(31,y,138,FIRMA_H,'#163a6a','#58b8ff');T('CREATO DA',100,y+6,'#a8d8ff');T('RICCARDO BONU',100,y+17,'#fff');T('SU LINKEDIN',100,y+29,'#ffe45a')}
+function mettiFirma(){const r=lati[0].getBoundingClientRect(),k=r.width/LATO,st_=firma_.style;
+ st_.display='block';st_.left=r.left+6*k+'px';st_.top=r.top+(H-FIRMA_H-4)*k+'px';st_.width=138*k+'px';st_.height=FIRMA_H*k+'px'}
 function eraMostrata(){return st==='livelli'?(anteprima!==null?anteprima:null):st==='home'||st==='win'?null:st==='potere'?preso:era}
 //---------------------------------------------------------------------
 //
@@ -5206,7 +5215,7 @@ function latoDestro(){
  codiceQR(yq)}
 function aggiornaLati(){if(!largo||lati[0].style.display==='none'||!I)return;
  const f=[st,era,preso,anteprima,fatti,H,scalaK,JSON.stringify(pezzi)].join('|');if(f===firmaLati)return;firmaLati=f;
- sulLato(0,latoSinistro);sulLato(1,latoDestro)}
+ sulLato(0,latoSinistro);sulLato(1,latoDestro);mettiFirma()}
 
 // ---------- mouse e tastiera ----------
 let principale=null;
